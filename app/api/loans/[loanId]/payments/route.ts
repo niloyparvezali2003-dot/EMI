@@ -8,7 +8,7 @@ import { allocatePayment, assertInstallmentPayable } from "@/lib/domain";
 import { todayDhaka } from "@/lib/dates";
 import { paymentSchema } from "@/lib/validation";
 import { assertSameOrigin, errorResponse, HttpError, readJson } from "@/lib/http";
-import type { InstallmentRecord } from "@/lib/types";
+import { mapInstallmentSnapshot } from "@/lib/firestore-mappers";
 
 export const runtime = "nodejs";
 
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest, { params }: Context) {
       if (input.paidDate > today) throw new HttpError("Payment date cannot be in the future.", 400);
       if (input.paidDate < String(installment.dueDate)) throw new HttpError("A payment can only be recorded on or after this installment's due date.", 400);
       const unpaid = allInstallments.docs
-        .map((doc) => ({ ...doc.data(), id: doc.id } as InstallmentRecord))
+        .map(mapInstallmentSnapshot)
         .filter((row) => ["pending", "overdue", "partial"].includes(String(row.status)))
         .sort((a, b) => Number(a.installmentNumber) - Number(b.installmentNumber));
       const lastPaidDate = allInstallments.docs
@@ -176,7 +176,7 @@ export async function POST(request: NextRequest, { params }: Context) {
 function remainingRowsStatus(rows: FirebaseFirestore.QueryDocumentSnapshot[], currentId: string, currentComplete: boolean, today: string) {
   const unpaid = rows
     .map((doc) => {
-      const row = { ...doc.data(), id: doc.id } as InstallmentRecord;
+      const row = mapInstallmentSnapshot(doc);
       return { ...row, status: doc.id === currentId ? (currentComplete ? "paid" : "partial") : row.status };
     })
     .filter((row) => ["pending", "overdue", "partial"].includes(String(row.status)))

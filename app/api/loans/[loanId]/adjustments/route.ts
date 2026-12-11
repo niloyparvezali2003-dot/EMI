@@ -6,7 +6,7 @@ import { buildSchedule, calculateScheduledEmiMinor } from "@/lib/schedule";
 import { adjustmentSchema } from "@/lib/validation";
 import { assertSameOrigin, errorResponse, HttpError, readJson } from "@/lib/http";
 import { todayDhaka } from "@/lib/dates";
-import type { InstallmentRecord } from "@/lib/types";
+import { mapInstallmentSnapshot } from "@/lib/firestore-mappers";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ loanId: string }> };
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest, { params }: Context) {
       if (loan.status === "closed") throw new HttpError("A closed loan cannot be adjusted.", 409);
       const updatedBalance = Number(loan.currentOutstandingMinor) + input.deltaMinor;
       if (updatedBalance <= 0) throw new HttpError("Use the early-settlement workflow to close a loan. A balance adjustment cannot reduce principal to zero.", 400);
-      const rows: InstallmentRecord[] = rowsSnap.docs.map((doc) => ({ ...doc.data(), id: doc.id } as InstallmentRecord));
+      const rows = rowsSnap.docs.map(mapInstallmentSnapshot);
       const unpaid = rows.filter((row) => ["pending", "overdue", "partial"].includes(String(row.status))).sort((a, b) => Number(a.installmentNumber) - Number(b.installmentNumber));
       if (unpaid.some((row) => row.status === "partial")) throw new HttpError("Finish the partially paid installment before applying a balance adjustment. This protects the recorded partial-payment history.", 409);
       const first = unpaid[0];

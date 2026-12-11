@@ -18,6 +18,19 @@ export interface SessionInfo {
 export function isPinConfigured() { return Boolean(process.env.APP_PIN_HASH); }
 export function isSessionSecretConfigured() { return Boolean(process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 32); }
 
+type ScryptOptionsWithCost = { N: number; r: number; p: number };
+type ScryptDone = (error: Error | null, derivedKey: Buffer) => void;
+type ScryptWithOptions = (
+  password: string,
+  salt: string,
+  keyLength: number,
+  options: ScryptOptionsWithCost,
+  callback: ScryptDone,
+) => void;
+
+// Keep the options overload explicit across @types/node releases.
+const scryptWithOptions = scryptCallback as unknown as ScryptWithOptions;
+
 function sha256(value: string) { return createHash("sha256").update(value).digest("hex"); }
 function digestIp(ip: string) {
   const secret = process.env.SESSION_SECRET ?? "unconfigured";
@@ -33,7 +46,7 @@ export async function verifyPin(pin: string): Promise<boolean> {
   if (![n, r, p].every(Number.isInteger) || n < 16_384 || n > 1_048_576 || r < 1 || r > 16 || p < 1 || p > 4) return false;
   const expected = Buffer.from(expectedHex, "hex");
   const actual = await new Promise<Buffer>((resolve, reject) => {
-    scryptCallback(pin, salt, expected.length, { N: n, r, p }, (error, derivedKey) => {
+    scryptWithOptions(pin, salt, expected.length, { N: n, r, p }, (error, derivedKey) => {
       if (error) reject(error);
       else resolve(derivedKey);
     });

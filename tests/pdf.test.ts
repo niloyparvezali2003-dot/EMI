@@ -87,11 +87,14 @@ test("PDF report footers stay on their content page without blank overflow pages
 });
 
 test("PDF reports paginate 19 installments into exactly two content pages", async () => {
-  const installments = Array.from({ length: 19 }, (_, index) => ({
-    ...installment,
-    id: String(index + 1).padStart(4, "0"),
-    installmentNumber: index + 1,
-  }));
+  const installments: InstallmentRecord[] = Array.from({ length: 19 }, (_, index): InstallmentRecord => Object.assign(
+    {},
+    installment,
+    {
+      id: String(index + 1).padStart(4, "0"),
+      installmentNumber: index + 1,
+    },
+  ));
   const schedulePdf = await createSchedulePdf(loan, installments);
   const historyPdf = await createLoanHistoryPdf(loan, installments, []);
   assert.equal(pdfPageCount(schedulePdf), 2);
