@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, CircleAlert, CirclePlus, Plus, Search, ShieldCheck, SlidersHorizontal, WalletCards, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, CircleAlert, CirclePlus, Plus, Search, ShieldCheck, SlidersHorizontal, WalletCards, X } from "lucide-react";
 import { formatDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 

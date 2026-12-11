@@ -4,9 +4,9 @@ import { formatDate } from "@/lib/dates";
 import type { InstallmentRecord, LoanRecord, PaymentRecord } from "@/lib/types";
 import { splitIntoPdfPages } from "@/lib/domain";
 
-type PdfLoan = LoanRecord & Record<string, unknown>;
-type PdfInstallment = InstallmentRecord & Record<string, unknown>;
-type PdfPayment = PaymentRecord & Record<string, unknown>;
+type PdfLoan = LoanRecord;
+type PdfInstallment = InstallmentRecord;
+type PdfPayment = PaymentRecord;
 
 const FOREST = "#183F35";
 const FOREST_LIGHT = "#EAF1EC";

@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createLoanHistoryPdf, createSchedulePdf } from "@/lib/pdf";
+import type { InstallmentRecord, LoanRecord, PaymentRecord } from "@/lib/types";
 
-const loan = {
+const loan: LoanRecord = {
   id: "sample-loan",
   name: "Sample loan profile",
   bankName: "Example lending institution",
@@ -10,7 +11,9 @@ const loan = {
   currency: "BDT",
   disbursementDate: "2026-01-01",
   firstDueDate: "2026-02-01",
+  paymentDay: 1,
   tenureMonths: 12,
+  calculationMethod: "reducing_monthly",
   annualRate: 10,
   originalRate: 10,
   currentRate: 10,
@@ -23,12 +26,13 @@ const loan = {
   currentOutstandingMinor: 1_000_000,
   remainingScheduledMinor: 1_054_992,
   installmentsPaid: 0,
+  nextDueDate: null,
   status: "active",
   createdAt: "2026-01-01T00:00:00.000Z",
   calculationVersion: 1,
-} as never;
+};
 
-const installment = {
+const installment: InstallmentRecord = {
   id: "0001",
   installmentNumber: 1,
   dueDate: "2026-02-01",
@@ -45,9 +49,9 @@ const installment = {
   rateApplied: 10,
   calculationMethod: "reducing_monthly",
   isHistoricalSnapshot: false,
-} as never;
+};
 
-const payment = {
+const payment: PaymentRecord = {
   id: "payment-1",
   installmentId: "0001",
   installmentNumber: 1,
@@ -57,7 +61,7 @@ const payment = {
   paidDate: "2026-02-01",
   calculatedOutstandingMinor: 920_417,
   createdAt: "2026-02-01T09:00:00.000Z",
-} as never;
+};
 
 test("PDF schedule report produces a non-empty PDF document", async () => {
   const pdf = await createSchedulePdf(loan, [installment]);
@@ -87,7 +91,7 @@ test("PDF reports paginate 19 installments into exactly two content pages", asyn
     ...installment,
     id: String(index + 1).padStart(4, "0"),
     installmentNumber: index + 1,
-  })) as never[];
+  }));
   const schedulePdf = await createSchedulePdf(loan, installments);
   const historyPdf = await createLoanHistoryPdf(loan, installments, []);
   assert.equal(pdfPageCount(schedulePdf), 2);

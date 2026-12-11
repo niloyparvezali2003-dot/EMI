@@ -1,11 +1,9 @@
 import "server-only";
 import { createHash, createHmac, randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
-import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { HttpError } from "@/lib/http";
 
-const scrypt = promisify(scryptCallback);
 export const SESSION_COOKIE = "emi_owner_session";
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -34,7 +32,12 @@ export async function verifyPin(pin: string): Promise<boolean> {
   const n = Number(nText); const r = Number(rText); const p = Number(pText);
   if (![n, r, p].every(Number.isInteger) || n < 16_384 || n > 1_048_576 || r < 1 || r > 16 || p < 1 || p > 4) return false;
   const expected = Buffer.from(expectedHex, "hex");
-  const actual = (await scrypt(pin, salt, expected.length, { N: n, r, p })) as Buffer;
+  const actual = await new Promise<Buffer>((resolve, reject) => {
+    scryptCallback(pin, salt, expected.length, { N: n, r, p }, (error, derivedKey) => {
+      if (error) reject(error);
+      else resolve(derivedKey);
+    });
+  });
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
