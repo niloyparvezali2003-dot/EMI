@@ -1,0 +1,40 @@
+{
+  "name": "private-emi-manager",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/finance.test.ts tests/pdf.test.ts",
+    "hash-pin": "node scripts/hash-pin.mjs"
+  },
+  "dependencies": {
+    "decimal.js": "^10.6.0",
+    "firebase-admin": "^14.6.0",
+    "lucide-react": "^0.555.0",
+    "next": "^16.5.1",
+    "pdfkit": "^0.21.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.19.0",
+    "@types/pdfkit": "^0.17.3",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "^16.5.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

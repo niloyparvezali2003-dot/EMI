@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">EMI installment management symbol</title>
+  <desc id="desc">A premium geometric symbol featuring a broken circular payment cycle and three ascending installment bars.</desc>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7DE91"/>
+      <stop offset="0.48" stop-color="#D6AC45"/>
+      <stop offset="1" stop-color="#A97820"/>
+    </linearGradient>
+    <linearGradient id="ivory" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E9E4D8"/>
+    </linearGradient>
+  </defs>
+  <!-- Upper half: recurring payment cycle -->
+  <path fill="url(#gold)" d="M88 248
+    C88 158 163 86 256 86
+    C349 86 424 158 424 248
+    L396 248
+    C396 174 333 114 256 114
+    C179 114 116 174 116 248 Z"/>
+  <!-- Lower half: continuity and balance -->
+  <path fill="url(#ivory)" d="M88 272
+    C88 364 163 436 256 436
+    C349 436 424 364 424 272
+    L396 272
+    C396 348 333 408 256 408
+    C179 408 116 348 116 272 Z"/>
+  <!-- Three ascending installments / progress bars -->
+  <g fill="url(#gold)">
+    <path d="M178 344 V310 Q178 302 186 299 L206 291 Q216 287 216 298 V344 Z"/>
+    <path d="M236 344 V272 Q236 264 244 261 L264 253 Q274 249 274 260 V344 Z"/>
+    <path d="M294 344 V234 Q294 226 302 223 L322 215 Q332 211 332 222 V344 Z"/>
+  </g>
+</svg>
