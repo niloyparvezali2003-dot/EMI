@@ -26,13 +26,24 @@ export function PinLock({ configured, reason, onUnlocked }: { configured: boolea
 
   return (
     <main className="lock-screen">
-      <div className="lock-top-brand"><Image className="lock-brand-icon" src="/brand/emi-app-icon-192.png" alt="Private EMI Manager" width={42} height={42} priority /><span className="lock-brand-caption">PRIVATE EMI MANAGER</span></div>
+      <div className="lock-top-brand" aria-label="Private EMI Manager">
+        <Image className="lock-brand-icon" src="/brand/emi-app-icon-192.png" alt="" width={48} height={48} priority />
+        <span className="lock-brand-caption">PRIVATE EMI MANAGER</span>
+      </div>
       <div className="lock-card">
         <div className="lock-emblem"><Fingerprint size={28} strokeWidth={1.5} /></div>
         <h1>Welcome back.</h1>
         <p className="lock-subtitle">Your loan records are private. Enter your secure PIN to continue.</p>
         {!configured ? (
-          <div className="config-warning"><ShieldCheck size={18} /><div><strong>Setup required</strong><span>{reason === "network" ? "Unable to reach the application server." : "Firebase, PIN hash and session secret are not configured. Follow the setup guide in README.md before unlocking."}</span></div></div>
+          <div className="config-warning"><ShieldCheck size={18} /><div><strong>Setup required</strong><span>{reason === "network"
+              ? "Unable to reach the application server. Check your connection and refresh."
+              : reason === "pin"
+                ? "APP_PIN_HASH is missing or invalid. Set the complete scrypt hash as the value in Vercel Environment Variables, without the APP_PIN_HASH= prefix, then redeploy."
+                : reason === "session-secret"
+                  ? "SESSION_SECRET is missing or too short. Set a random secret of at least 32 characters in Vercel, then redeploy."
+                  : reason === "session"
+                    ? "The app could not verify its session with Firestore. Check the Firebase service-account credentials and Firestore access in Vercel."
+                    : "Firebase Admin is not configured. Check FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY in Vercel."}</span></div></div>
         ) : (
           <form onSubmit={submit}>
             <label className="field-label centered-label" htmlFor="owner-pin">SIX-DIGIT ACCESS PIN</label>

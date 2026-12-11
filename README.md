@@ -68,7 +68,7 @@ If PowerShell blocks `npm.ps1`, run npm commands using `npm.cmd` (for example, `
    npm.cmd run hash-pin
    ```
 
-   Copy the complete printed `APP_PIN_HASH=...` line into `.env.local`. **Keep the backslashes before each `$` exactly as printed for local `.env.local` use.** Next.js expands `$VARIABLE` references in `.env*` files, so these backslashes preserve the scrypt hash separators. For Vercel Dashboard → Settings → Environment Variables, enter the same hash value with the backslashes removed (the raw `scrypt$...` value).
+   For local development, copy the complete line under **Local .env.local value** into `.env.local`. **Keep the backslashes before each `$`** because Next.js expands `$VARIABLE` references in `.env*` files. For Vercel Dashboard → Settings → Environment Variables, set the name to `APP_PIN_HASH` and paste only the raw value shown under **Vercel** (starts with `scrypt$`; no `APP_PIN_HASH=` prefix and no backslashes).
 6. Generate a long session secret:
 
    ```powershell

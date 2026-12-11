@@ -55,12 +55,16 @@ try {
   const pin = await readPin();
   const salt = randomBytes(16).toString("hex");
   const hash = await scrypt(pin, salt, 64, { N: 16_384, r: 8, p: 1 });
-  // Next.js expands $VAR references in .env files. Escape every literal $ so
-  // the scrypt separators survive loading into process.env unchanged.
   const hashValue = `scrypt$16384$8$1$${salt}$${Buffer.from(hash).toString("hex")}`;
   const envSafeHash = hashValue.replaceAll("$", "\\$");
+
+  console.log("\nVercel → Settings → Environment Variables");
+  console.log("Name: APP_PIN_HASH");
+  console.log(`Value: ${hashValue}`);
+  console.log("Paste the value only: no APP_PIN_HASH= prefix and no backslashes.\n");
+  console.log("Local .env.local value:");
   console.log(`APP_PIN_HASH=${envSafeHash}`);
-  console.log("Copy the complete line into .env.local. Keep the backslashes before each $.");
+  console.log("Keep the backslashes before each $ in the local .env.local line.");
 } catch (error) {
   console.error(error instanceof Error ? error.message : "PIN hash generation failed.");
   process.exitCode = 1;

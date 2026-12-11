@@ -82,3 +82,11 @@ The existing PDF smoke tests in `tests/pdf.test.ts` exercise both schedule and l
 - Header row now has only a top and bottom horizontal rule; no left/right border or vertical separators are drawn.
 - The shared renderer applies the same treatment to statement and repayment-schedule PDFs.
 - Automated PDF/browser rendering remains to be run in the user's local environment because dependencies are not installed in this build environment.
+
+
+## PIN login fix checks
+
+- TypeScript/TSX syntax transpilation completed for all 43 source files.
+- The PIN hash parser was exercised with raw Vercel, escaped assignment, quoted assignment and malformed values; all four checks passed.
+- `scripts/hash-pin.mjs` passed `node --check`.
+- A full dependency install and `next build` could not be completed in this environment because `npm install` timed out while accessing the package registry. A successful production build is not claimed.

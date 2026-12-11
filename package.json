@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/finance.test.ts tests/pdf.test.ts",
+    "test": "tsx --test tests/finance.test.ts tests/pdf.test.ts tests/pin-hash.test.ts",
     "hash-pin": "node scripts/hash-pin.mjs"
   },
   "dependencies": {

@@ -370,8 +370,8 @@ a { color: inherit; text-decoration: none; }
 /* PIN access and loading */
 .boot-screen { min-height: 100vh; display: grid; place-items: center; align-content: center; gap: 16px; background: var(--page); }
 .skeleton-line { height: 9px; border-radius: 10px; background: linear-gradient(90deg, #edf1ed 25%, #f7f9f7 42%, #edf1ed 65%); background-size: 300% 100%; animation: shimmer 1.4s ease infinite; }
-.lock-screen { min-height: 100vh; background: #f2f4f0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 18px; position: relative; }
-.lock-top-brand { position: absolute; top: 38px; left: 48px; display: flex; align-items: center; gap: 10px; }
+.lock-screen { min-height: 100vh; min-height: 100svh; background: #f2f4f0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: max(28px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom)); position: relative; }
+.lock-top-brand { position: static; display: flex; align-items: center; justify-content: center; gap: 13px; width: min(100%, 386px); }
 .lock-top-brand .brand-name { color: #2B2B2B; }
 .lock-card { width: min(100%, 386px); background: #fff; border: 1px solid #e4eae4; box-shadow: 0 20px 55px rgba(28,53,60,.065); border-radius: 14px; padding: 37px 35px 25px; text-align: center; }
 .lock-emblem { display: grid; place-items: center; margin: 0 auto 17px; width: 55px; height: 55px; border-radius: 16px; background: #eaf2ec; color: #4f7b67; }
@@ -573,7 +573,6 @@ a { color: inherit; text-decoration: none; }
   .form-grid.two-cols, .form-grid { grid-template-columns: 1fr; }
   .payment-summary { gap: 5px; padding: 9px 7px; }
   .payment-summary strong { font-size: 8.5px; }
-  .lock-top-brand { left: 20px; top: 22px; }
   .lock-footer { left: 20px; right: 20px; bottom: 14px; }
   .lock-card { padding: 30px 20px 22px; }
   .pin-slots { gap: 7px; }
@@ -801,9 +800,9 @@ body { background: var(--page); color: var(--ink); }
 .calculator-empty-steps { color: #76633A; }
 .calculator-empty-steps svg { color: var(--gold-strong); }
 .lock-screen { background: var(--page); }
-.lock-top-brand { gap: 11px; }
-.lock-brand-icon { display: block; width: 42px; height: 42px; border-radius: 10px; box-shadow: 0 4px 14px rgba(24, 63, 53, .14); }
-.lock-brand-caption { color: var(--navy); font-size: 9px; font-weight: 760; letter-spacing: 1.1px; }
+.lock-top-brand { gap: 13px; }
+.lock-brand-icon { display: block; width: 48px; height: 48px; flex: 0 0 auto; border-radius: 14px; box-shadow: 0 5px 16px rgba(24, 63, 53, .16), inset 0 1px 0 rgba(255,255,255,.5); }
+.lock-brand-caption { color: var(--forest); font-size: 11px; line-height: 1.25; font-weight: 800; letter-spacing: 1.45px; text-align: left; }
 .lock-card { border-color: var(--line); box-shadow: 0 20px 55px rgba(24, 63, 53, .09); }
 .lock-emblem { background: var(--navy); color: var(--gold); }
 .lock-card h1 { color: var(--navy); }

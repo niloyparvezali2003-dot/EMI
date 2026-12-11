@@ -3,6 +3,7 @@ import { createHash, createHmac, randomBytes, scrypt as scryptCallback, timingSa
 import { cookies } from "next/headers";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { HttpError } from "@/lib/http";
+import { parsePinHash } from "@/lib/pin-hash";
 
 export const SESSION_COOKIE = "emi_owner_session";
 const MINUTE = 60_000;
@@ -15,7 +16,7 @@ export interface SessionInfo {
   expiresAt: number;
 }
 
-export function isPinConfigured() { return Boolean(process.env.APP_PIN_HASH); }
+export function isPinConfigured() { return parsePinHash(process.env.APP_PIN_HASH) !== null; }
 export function isSessionSecretConfigured() { return Boolean(process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 32); }
 
 type ScryptOptions = { N: number; r: number; p: number };
@@ -38,20 +39,23 @@ function digestIp(ip: string) {
 }
 
 export async function verifyPin(pin: string): Promise<boolean> {
-  const stored = process.env.APP_PIN_HASH ?? "";
-  const parts = stored.split("$");
-  if (parts.length !== 6 || parts[0] !== "scrypt") return false;
-  const [, nText, rText, pText, salt, expectedHex] = parts;
-  const n = Number(nText); const r = Number(rText); const p = Number(pText);
-  if (![n, r, p].every(Number.isInteger) || n < 16_384 || n > 1_048_576 || r < 1 || r > 16 || p < 1 || p > 4) return false;
-  const expected = Buffer.from(expectedHex, "hex");
+  const stored = parsePinHash(process.env.APP_PIN_HASH);
+  if (!stored) return false;
+
   const actual = await new Promise<Buffer>((resolve, reject) => {
-    scryptWithOptions(pin, salt, expected.length, { N: n, r, p }, (error, derivedKey) => {
-      if (error) reject(error);
-      else resolve(derivedKey);
-    });
+    scryptWithOptions(
+      pin,
+      stored.salt,
+      stored.digest.length,
+      { N: stored.cost, r: stored.blockSize, p: stored.parallelization },
+      (error, derivedKey) => {
+        if (error) reject(error);
+        else resolve(derivedKey);
+      },
+    );
   });
-  return expected.length === actual.length && timingSafeEqual(expected, actual);
+
+  return stored.digest.length === actual.length && timingSafeEqual(stored.digest, actual);
 }
 
 function attemptLock(data: FirebaseFirestore.DocumentData | undefined, now: number) {
@@ -114,7 +118,12 @@ export async function createSession(ip: string): Promise<string> {
 
 export async function unlockWithPin(pin: string, ip: string): Promise<string> {
   if (!/^\d{6}$/.test(pin)) throw new HttpError("Enter all six digits.", 400);
-  if (!isPinConfigured()) throw new HttpError("PIN access is not configured. Set APP_PIN_HASH in .env.local.", 503);
+  if (!isPinConfigured()) {
+    throw new HttpError(
+      "PIN configuration is invalid. In Vercel, set APP_PIN_HASH to the complete scrypt hash value only, without the APP_PIN_HASH= prefix. Then redeploy.",
+      503,
+    );
+  }
   if (!isSessionSecretConfigured()) throw new HttpError("SESSION_SECRET must contain at least 32 characters.", 503);
   await enforceRateLimit(ip);
   const valid = await verifyPin(pin);
