@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, CircleAlert, CirclePlus, Plus, Search, ShieldCheck, SlidersHorizontal, WalletCards, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays as CalendarDaysIcon, Check, ChevronDown, CircleAlert, CirclePlus, Plus, Search, ShieldCheck, SlidersHorizontal, WalletCards, X } from "lucide-react";
 import { formatDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 
@@ -172,7 +172,7 @@ function CreateLoanModal({ onClose, onCreated }: { onClose: () => void; onCreate
       </div>
       <div className="review-primary">
         <div className="review-primary-copy"><span>{review.preview.estimate ? "CALCULATED MONTHLY EMI" : "BANK-PROVIDED MONTHLY EMI"}</span><strong>{formatMoney(review.preview.emiMinor)}</strong><small>{review.preview.installmentCount} installments in the repayment schedule</small></div>
-        <div className="review-maturity"><CalendarDays size={17} /><span>Scheduled maturity</span><strong>{formatDate(review.preview.maturityDate)}</strong></div>
+        <div className="review-maturity"><CalendarDaysIcon size={17} /><span>Scheduled maturity</span><strong>{formatDate(review.preview.maturityDate)}</strong></div>
       </div>
       <div className="review-section-heading">Repayment summary</div>
       <div className="review-grid">

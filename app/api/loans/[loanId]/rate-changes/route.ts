@@ -7,6 +7,7 @@ import { rateChangeSchema } from "@/lib/validation";
 import { assertSameOrigin, errorResponse, HttpError, readJson } from "@/lib/http";
 import { todayDhaka } from "@/lib/dates";
 import { mapInstallmentSnapshot } from "@/lib/firestore-mappers";
+import type { InstallmentRecord } from "@/lib/types";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ loanId: string }> };
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest, { params }: Context) {
       if (!loanSnap.exists) throw new HttpError("Loan profile not found.", 404);
       const loan = loanSnap.data()!;
       if (loan.status === "closed") throw new HttpError("A closed loan cannot have its rate changed.", 409);
-      const rows = rowsSnap.docs.map(mapInstallmentSnapshot);
+      const rows: InstallmentRecord[] = rowsSnap.docs.map((doc) => mapInstallmentSnapshot(doc));
       const unpaid = rows.filter((row) => ["pending", "overdue", "partial"].includes(String(row.status))).sort((a, b) => Number(a.installmentNumber) - Number(b.installmentNumber));
       if (!unpaid.length) throw new HttpError("There are no unpaid installments to recalculate.", 409);
       if (unpaid.some((row) => row.status === "partial")) throw new HttpError("Finish the partially paid installment before applying a rate change. This protects the recorded partial-payment history.", 409);

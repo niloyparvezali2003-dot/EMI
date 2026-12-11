@@ -1,18 +1,18 @@
 import type { InstallmentRecord } from "@/lib/types";
 
 type SnapshotLike = {
-  id: string;
+  readonly id: string;
   data: () => unknown;
 };
 
 /**
- * Convert an untyped Firestore snapshot into the app's installment shape.
- * Firestore's default DocumentData type varies across SDK/type versions, so
- * normalize it at this boundary instead of allowing snapshot inference to
- * leak into the repayment calculations.
+ * Convert a Firestore document snapshot into the application's installment
+ * type at the database boundary. Firestore's default DocumentData typing can
+ * otherwise collapse mapped rows to `{ id: string }` under strict TypeScript.
  */
 export function mapInstallmentSnapshot(snapshot: SnapshotLike): InstallmentRecord {
   const value = snapshot.data();
+
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
     throw new TypeError(`Installment ${snapshot.id} contains invalid document data.`);
   }

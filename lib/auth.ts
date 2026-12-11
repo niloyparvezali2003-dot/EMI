@@ -18,17 +18,17 @@ export interface SessionInfo {
 export function isPinConfigured() { return Boolean(process.env.APP_PIN_HASH); }
 export function isSessionSecretConfigured() { return Boolean(process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 32); }
 
-type ScryptOptionsWithCost = { N: number; r: number; p: number };
-type ScryptDone = (error: Error | null, derivedKey: Buffer) => void;
+type ScryptOptions = { N: number; r: number; p: number };
+type ScryptCallback = (error: Error | null, derivedKey: Buffer) => void;
 type ScryptWithOptions = (
   password: string,
   salt: string,
   keyLength: number,
-  options: ScryptOptionsWithCost,
-  callback: ScryptDone,
+  options: ScryptOptions,
+  callback: ScryptCallback,
 ) => void;
 
-// Keep the options overload explicit across @types/node releases.
+// Explicitly select Node's options overload across @types/node versions.
 const scryptWithOptions = scryptCallback as unknown as ScryptWithOptions;
 
 function sha256(value: string) { return createHash("sha256").update(value).digest("hex"); }

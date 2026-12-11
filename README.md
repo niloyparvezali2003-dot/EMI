@@ -46,7 +46,7 @@ If PowerShell blocks `npm.ps1`, run npm commands using `npm.cmd` (for example, `
 
 ## Requirements
 
-- Node.js 22.x (the project pins this major for consistent Vercel builds and Firebase Admin SDK compatibility).
+- Node.js 22 or newer (required by the selected Firebase Admin SDK; Node 22 LTS or a current supported release is recommended).
 - npm.
 - A Firebase project with Cloud Firestore enabled.
 - A Vercel account for hosting (optional; local use is supported).
@@ -68,9 +68,7 @@ If PowerShell blocks `npm.ps1`, run npm commands using `npm.cmd` (for example, `
    npm.cmd run hash-pin
    ```
 
-   Copy the complete printed `APP_PIN_HASH=...` line into `.env.local`. **Keep the backslashes before each `$` exactly as printed.** Next.js expands `$VARIABLE` references in `.env*` files, so these backslashes are required to preserve the scrypt hash separators as literal dollar signs. If you previously copied an unescaped hash, generate a fresh one with this updated script, replace the existing `APP_PIN_HASH` line, and restart the dev server.
-
-   **For Vercel:** add the value in the Vercel Environment Variables dashboard without the `APP_PIN_HASH=` prefix, and remove the backslashes before the dollar signs. Vercel stores dashboard values literally; the server expects the raw value in the form `scrypt$16384$8$1$...`.
+   Copy the complete printed `APP_PIN_HASH=...` line into `.env.local`. **Keep the backslashes before each `$` exactly as printed for local `.env.local` use.** Next.js expands `$VARIABLE` references in `.env*` files, so these backslashes preserve the scrypt hash separators. For Vercel Dashboard → Settings → Environment Variables, enter the same hash value with the backslashes removed (the raw `scrypt$...` value).
 6. Generate a long session secret:
 
    ```powershell
@@ -171,32 +169,40 @@ The included automated tests cover core calculation and data-integrity rules. Th
 
 ## Vercel deployment
 
-### Deploy from GitHub (recommended)
+### If your Vercel project is connected to GitHub
 
-1. Push the project folder to the GitHub repository you want Vercel to deploy.
-2. In Vercel, select **Add New → Project**, import that repository, and keep the project root as `./`.
-3. Confirm the Framework Preset is **Next.js**. Leave the build command and output directory at their Next.js defaults (`npm run build` and the managed `.next` output).
-4. In **Project Settings → General → Node.js Version**, select **22.x**.
-5. In **Project Settings → Environment Variables**, add the private variables listed above for both **Preview** and **Production**. Add them for Development only if you also use `vercel dev`. For `APP_PIN_HASH`, use the raw, unescaped value as explained in the PIN setup section. For `FIREBASE_PRIVATE_KEY`, paste the complete service-account private key; keep it server-only.
-6. Deploy. After adding or changing environment variables, trigger a new deployment so the build and runtime receive the updated values.
-7. In Firebase Console, confirm the Admin service account has least-privilege access to the intended Firestore database. Deploy the deny-all browser rules and indexes to that same project.
-8. Open the deployed URL, confirm the PIN gate appears, unlock, create a small test loan, record a test payment, compare its values with a manually calculated bank example, preview both PDFs, and then remove the test data using your own documented correction/archive policy.
+1. Replace the repository files with this project's files, preserving the project root (the folder containing `package.json`). Do not only download this ZIP; Vercel builds the commit pushed to GitHub, not a file sitting on your computer.
+2. Commit and push the updated files to the branch configured in Vercel (for example, `main`). In the next deployment log, confirm that the commit hash is newer than the previous deployment.
+3. In Vercel → **Settings → General → Node.js Version**, select **22.x**. The project also pins Node 22 in `package.json`, `.nvmrc` and `.node-version`.
+4. In Vercel → **Settings → Environment Variables**, add `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `APP_PIN_HASH` and `SESSION_SECRET` to Production (and Preview if needed). Enter `APP_PIN_HASH` as the raw `scrypt$...` value without the backslashes used in local `.env.local`. Keep all credentials server-only; do not use the `NEXT_PUBLIC_` prefix.
+5. Redeploy the latest commit. If the log still shows the old commit hash, Vercel is not building the updated Git commit.
 
-### Deploy with the Vercel CLI (alternative)
+### Deploy with the Vercel CLI (without Git)
 
-From the project folder in Windows PowerShell, install and run the CLI:
+You can also deploy directly from the project folder; a Git repository is not required for the CLI upload flow.
 
-```powershell
-npm.cmd install --global vercel
-vercel login
-vercel
-```
+1. Install the CLI:
 
-Add the environment variables in the Vercel dashboard as described above, then deploy to Production:
+   ```bash
+   npm.cmd install --global vercel
+   ```
 
-```powershell
-vercel --prod
-```
+2. Sign in and link this local folder:
+
+   ```bash
+   vercel login
+   vercel
+   ```
+
+3. In the Vercel project dashboard, open **Settings → Environment Variables** and add every private variable listed above to Preview and Production (and Development if you use `vercel dev`). Keep the Firebase Admin private key server-only.
+4. Redeploy after adding variables:
+
+   ```bash
+   vercel --prod
+   ```
+
+5. In Firebase Console, confirm the Admin service account has least-privilege access to the intended Firestore database. Deploy the deny-all browser rules and indexes to that same project.
+6. Open the deployed URL, confirm the PIN gate appears, unlock, create a small test loan, record a test payment, compare its values with a manually calculated bank example, preview both PDFs, and then remove the test data using your own documented correction/archive policy.
 
 ## Security checklist before public access
 
